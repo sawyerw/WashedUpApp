@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Washed Up icon: sun over waves on a sandy shore -->
+  <rect width="512" height="512" rx="112" fill="#1F5F7A"/>
+  <circle cx="256" cy="210" r="88" fill="#E0735A"/>
+  <path d="M0 300 C 64 260, 128 260, 192 300 S 320 340, 384 300 S 480 260, 512 290 V512 H0 Z" fill="#2E7E9E"/>
+  <path d="M0 360 C 64 320, 128 320, 192 360 S 320 400, 384 360 S 480 320, 512 350 V512 H0 Z" fill="#F6EFE3"/>
+  <path d="M0 420 C 80 400, 160 400, 256 420 S 432 440, 512 415 V512 H0 Z" fill="#EADFCB"/>
+</svg>
