@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Washed Up: identify and record beach litter, plants, and animals.">
+  <title>Washed Up</title>
+
+  <!-- PWA: manifest + theme color make the app installable from Chrome -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1F5F7A">
+
+  <!-- Icons (browser tab + iPhone home screen) -->
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- type="module" lets each page live in its own file (js/pages/*.js) -->
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- Accessibility: lets keyboard users jump past the navigation -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Navigation: bottom tab bar on phones, left sidebar on tablet/desktop (see styles.css) -->
+    <nav class="app-nav" aria-label="Main">
+      <div class="app-nav__brand">
+        <img src="icons/icon.svg" alt="" width="40" height="40">
+        <span>Washed Up</span>
+      </div>
+
+      <ul class="app-nav__list">
+        <li>
+          <a class="app-nav__link" href="#/journal" data-route="journal">
+            <!-- Icons are decorative (aria-hidden); the visible text label is what screen readers announce -->
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3zm2 2v13a1 1 0 0 0 1 1h9V6a1 1 0 0 0-1-1H7zm2 3h6v2H9V8zm0 4h6v2H9v-2z" fill="currentColor"/></svg>
+            <span>Journal</span>
+          </a>
+        </li>
+        <li>
+          <a class="app-nav__link" href="#/add" data-route="add">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 3v4h4v2h-4v4h-2v-4H7v-2h4V7h2z" fill="currentColor"/></svg>
+            <span>Add Find</span>
+          </a>
+        </li>
+        <li>
+          <a class="app-nav__link" href="#/map" data-route="map">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 2a5 5 0 0 0-5 5c0 3.2 3.4 8.2 5 10.4 1.6-2.2 5-7.2 5-10.4a5 5 0 0 0-5-5zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z" fill="currentColor"/></svg>
+            <span>Map</span>
+          </a>
+        </li>
+        <li>
+          <a class="app-nav__link" href="#/profile" data-route="profile">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 10c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5zm0 2c-3.5 0-6 1.6-6 3v1h12v-1c0-1.4-2.5-3-6-3z" fill="currentColor"/></svg>
+            <span>Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Each page is drawn inside <main> by js/router.js -->
+    <main id="main" class="app-main" tabindex="-1"></main>
+  </div>
+
+  <!-- Screen-reader-only live region: announces page changes -->
+  <div id="route-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">Washed Up needs JavaScript turned on to work.</p>
+  </noscript>
+</body>
+</html>
