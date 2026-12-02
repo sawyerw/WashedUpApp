@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><!-- placeholder: litter (bottle) -->
+<path d="M8 12 L30 4 L56 10 L60 34 L52 58 L24 60 L6 50 L4 28 Z" fill="#B6E6E9" stroke="#FFFDF7" stroke-width="3" stroke-linejoin="round"/>
+<path d="M27 12h10v7c4 3 6 7 6 12v18a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4V31c0-5 2-9 6-12z" fill="#492627"/>
+<rect x="24" y="33" width="16" height="9" rx="2" fill="#FF7C5F"/></svg>

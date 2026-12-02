@@ -1,37 +1,69 @@
 /* =========================================================
    Washed Up – styles.css
-   STEP 1: color tokens, base reset, and the responsive app
-   layout (bottom tabs on phone → sidebar on tablet/desktop).
-   Buttons, cards, forms, and fonts come in STEP 2.
+   1. Fonts           6. Buttons
+   2. Design tokens   7. Form fields + filter chips
+   3. Base styles     8. Scrapbook boxes (wiggly edge)
+   4. Accessibility   9. Find cards + card grid
+   5. App layout     10. Misc / page helpers
    ========================================================= */
 
-/* ---------- 1. Design tokens (one place to change the theme) ---------- */
+/* ---------- 1. Fonts (saved in /fonts, both free SIL Open Font License) ---------- */
+@font-face {
+  font-family: "Work Sans";
+  src: url("fonts/work-sans.woff2") format("woff2");
+  font-weight: 100 900;          /* variable font: any weight from 100 to 900 */
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ---------- 2. Design tokens (change the theme here) ---------- */
 :root {
-  --color-sand: #F6EFE3;        /* page background */
-  --color-sand-dark: #EADFCB;   /* borders, dividers */
-  --color-sea: #1F5F7A;         /* primary: nav, buttons, links */
-  --color-sea-dark: #164557;    /* hover / pressed */
-  --color-coral: #E0735A;       /* decoration ONLY (fails contrast as text) */
-  --color-coral-text: #B04A33;  /* coral that is safe for text */
-  --color-ink: #1B2A33;         /* body text */
-  --color-white: #FFFFFF;
-  --color-focus: #E0735A;       /* focus ring */
+  /* Palette (from the style tile) */
+  --frosted: #B6E6E9;        /* light card, dock */
+  --cyan: #3B8EA5;           /* borders + decoration ONLY (fails as small text) */
+  --deep-cyan: #2B6778;      /* dark card, active tab, text on light backgrounds */
+  --porcelain: #FFFDF7;      /* page background */
+  --coral: #FF7C5F;          /* buttons, Add button (fill only, never text) */
+  --coral-light: #FFC0B3;    /* button hover */
+  --espresso: #492627;       /* main text, litter card */
+  --white: #FFFFFF;
 
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* Nunito added in step 2 */
+  /* Roles */
+  --bg: var(--porcelain);
+  --text: var(--espresso);
+  --focus: var(--deep-cyan); /* focus ring: 6.6:1 on porcelain */
 
+  /* Type */
+  --font-body: "Work Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-special: "Caveat", "Comic Sans MS", cursive;  /* titles only, 24px+ */
+
+  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2rem;
+  --space-6: 3rem;
 
-  --radius: 12px;
-  --nav-height: 64px;   /* phone bottom bar */
-  --sidebar-width: 220px;
-  --content-max: 960px;
+  /* Shapes */
+  --radius: 14px;
+  --radius-pill: 999px;
+  --shadow: 0 4px 8px rgba(73, 38, 39, 0.18);
+
+  /* Layout */
+  --dock-height: 68px;
+  --dock-gap: 12px;          /* space between dock and screen edge */
+  --sidebar-width: 230px;
+  --content-max: 1100px;
 }
 
-/* ---------- 2. Base reset ---------- */
+/* ---------- 3. Base styles ---------- */
 *,
 *::before,
 *::after {
@@ -45,34 +77,67 @@ html {
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1rem;          /* rem units respect the user's browser text size */
+  font-size: 1rem;           /* rem respects the user's browser text size */
   line-height: 1.5;
-  color: var(--color-ink);
-  background: var(--color-sand);
+  color: var(--text);
+  background: var(--bg);
 }
 
 img,
 svg {
-  max-width: 100%;          /* images never overflow small screens */
+  max-width: 100%;           /* images never overflow small screens */
   height: auto;
   display: block;
 }
 
 h1, h2, h3 {
-  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+  line-height: 1.15;
+}
+
+/* Page titles use the handwritten font */
+h1 {
+  font-family: var(--font-special);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+p {
   margin: 0 0 var(--space-3);
 }
 
 a {
-  color: var(--color-sea);
+  color: var(--deep-cyan);
+  font-weight: 600;
 }
 
-/* ---------- 3. Accessibility helpers ---------- */
+/* Any extra handwritten title */
+.title-special {
+  font-family: var(--font-special);
+  font-size: 1.75rem;        /* never below 1.5rem (24px) – Caveat gets hard to read small */
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Hidden container for the SVG wiggle filter */
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---------- 4. Accessibility helpers ---------- */
 
 /* Visible focus ring for keyboard users on everything focusable */
 :focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 /* Hidden visually, still read by screen readers */
@@ -95,10 +160,9 @@ a {
   top: -100px;
   z-index: 100;
   padding: var(--space-2) var(--space-3);
-  background: var(--color-sea);
-  color: var(--color-white);
+  background: var(--espresso);
+  color: var(--porcelain);
   border-radius: var(--radius);
-  font-weight: 700;
 }
 
 .skip-link:focus {
@@ -116,45 +180,111 @@ a {
   }
 }
 
-/* ---------- 4. App layout: PHONE first (under 768px) ---------- */
-.app-main {
-  /* leave room so content isn't hidden behind the fixed bottom tab bar */
-  padding: var(--space-4) var(--space-3) calc(var(--nav-height) + var(--space-4));
+/* ---------- 5. App layout: PHONE first (under 768px) ---------- */
+
+/* Top bar */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   max-width: var(--content-max);
   margin: 0 auto;
-  min-height: 100vh;
+  padding: var(--space-3) var(--space-3) 0;
 }
 
-.app-main:focus {
-  outline: none;           /* main gets focus programmatically; no ring needed */
+.app-header__brand {
+  font-family: var(--font-special);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--deep-cyan);
 }
 
-/* Bottom tab bar */
+/* Profile avatar button (top-right) */
+.profile-button {
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 50%;
+  border: 3px solid var(--frosted);
+}
+
+.profile-button img {
+  width: 44px;               /* 44px = minimum touch-target size */
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-button[aria-current="page"] {
+  border-color: var(--deep-cyan);
+}
+
+/* Page content */
+.app-main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  min-height: 70vh;
+  /* bottom padding keeps content from hiding behind the floating dock */
+  padding: var(--space-3) var(--space-3)
+    calc(var(--dock-height) + var(--dock-gap) * 2 + var(--space-5) + env(safe-area-inset-bottom));
+}
+
+/* main + page headings are focused by code after a page change; no ring needed */
+.app-main:focus,
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* --- Floating rounded dock --- */
 .app-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
   z-index: 10;
-  height: var(--nav-height);
-  background: var(--color-sea);
-  padding-bottom: env(safe-area-inset-bottom); /* iPhone home-bar space */
+  left: 50%;
+  bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - var(--dock-gap) * 2));
+  height: var(--dock-height);
+  background: var(--frosted);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 18px rgba(73, 38, 39, 0.22);
 }
 
 .app-nav__brand {
-  display: none;           /* logo only shows in the sidebar */
+  display: none;             /* brand only shows in the sidebar */
 }
 
 .app-nav__list {
   display: flex;
+  align-items: center;
   height: 100%;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-2);
   list-style: none;
 }
 
-.app-nav__list li {
-  flex: 1;                 /* 4 equal-width tabs */
+.app-nav__item {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+/* Visual order on phones: Journal · Add · Map */
+.app-nav__item--add {
+  order: 2;
+}
+.app-nav__item:nth-child(2) { order: 1; }
+.app-nav__item:nth-child(3) { order: 3; }
+
+/* Profile tab only shows in the sidebar; phones use the top-right avatar */
+.app-nav__item--profile {
+  display: none;
+}
+
+.app-nav__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .app-nav__link {
@@ -163,29 +293,55 @@ a {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  height: 100%;
-  min-height: 44px;        /* minimum touch-target size */
-  color: var(--color-white);
+  min-width: 76px;
+  min-height: 52px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--espresso);
   text-decoration: none;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  opacity: 0.85;
 }
 
-.app-nav__link:hover {
-  opacity: 1;
-  background: var(--color-sea-dark);
-}
-
-/* Current page: shown with an underline bar AND bold weight (not color alone) */
+/* Current page: filled pill + bold (shape change, not just color) */
 .app-nav__link[aria-current="page"] {
-  opacity: 1;
+  background: var(--deep-cyan);
+  color: var(--white);
   font-weight: 800;
-  background: var(--color-sea-dark);
-  box-shadow: inset 0 -4px 0 var(--color-coral);
 }
 
-/* ---------- 5. TABLET + DESKTOP (768px and up): left sidebar ---------- */
+/* Raised coral Add button */
+.app-nav__link--add {
+  margin-top: -34px;         /* pops up above the dock */
+  padding: 0;
+  min-width: 0;
+  background: none;
+}
+
+.app-nav__link--add[aria-current="page"] {
+  background: none;
+  color: var(--espresso);
+}
+
+.app-nav__add-circle {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--espresso);
+  border: 4px solid var(--porcelain);
+  box-shadow: var(--shadow);
+}
+
+/* On the Add Find page, the circle turns deep cyan */
+.app-nav__link--add[aria-current="page"] .app-nav__add-circle {
+  background: var(--deep-cyan);
+  color: var(--white);
+}
+
+/* ---------- 5b. TABLET + DESKTOP (768px and up): left sidebar ---------- */
 @media (min-width: 768px) {
   .app-shell {
     display: flex;
@@ -194,11 +350,15 @@ a {
   .app-nav {
     position: sticky;
     top: 0;
+    left: auto;
     bottom: auto;
+    transform: none;
     flex: 0 0 var(--sidebar-width);
     width: var(--sidebar-width);
     height: 100vh;
     padding: var(--space-4) var(--space-3);
+    border-radius: 0 28px 28px 0;
+    box-shadow: none;
   }
 
   .app-nav__brand {
@@ -206,43 +366,418 @@ a {
     align-items: center;
     gap: var(--space-2);
     margin-bottom: var(--space-5);
-    color: var(--color-white);
-    font-size: 1.25rem;
-    font-weight: 800;
+    color: var(--espresso);
+    font-family: var(--font-special);
+    font-size: 2rem;
+    text-decoration: none;
   }
 
   .app-nav__list {
     flex-direction: column;
+    align-items: stretch;
     height: auto;
+    padding: 0;
     gap: var(--space-2);
+  }
+
+  /* Sidebar order follows the code: Add Find on top */
+  .app-nav__item,
+  .app-nav__item--add {
+    order: 0 !important;
+    display: block;          /* links stretch to the full sidebar width */
   }
 
   .app-nav__link {
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-3);
+    min-height: 48px;
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius);
     font-size: 1rem;
   }
 
-  .app-nav__link[aria-current="page"] {
-    box-shadow: inset 4px 0 0 var(--color-coral);
+  /* Add Find becomes a big coral pill button */
+  .app-nav__link--add {
+    margin: 0 0 var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--coral);
+    font-weight: 800;
+    box-shadow: var(--shadow);
+  }
+
+  .app-nav__link--add:hover {
+    background: var(--coral-light);
+  }
+
+    /* On the Add Find page, the whole pill turns deep cyan (matches the phone) */
+  .app-nav__link--add[aria-current="page"] {
+    background: var(--deep-cyan);
+    color: var(--white);
+  }
+
+  .app-nav__add-circle {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .app-nav__link--add[aria-current="page"] .app-nav__add-circle {
+    background: transparent;
+  }
+
+  .app-content {
+    flex: 1;
+    min-width: 0;            /* lets content shrink instead of overflowing */
+  }
+
+  /* Profile moves into the sidebar, so the top bar isn't needed */
+  .app-nav__item--profile {
+    display: block;
+  }
+
+  .app-header {
+    display: none;
   }
 
   .app-main {
-    flex: 1;
-    min-width: 0;          /* lets long content shrink instead of overflowing */
-    padding: var(--space-5);
+    padding: var(--space-5) var(--space-5) var(--space-6);
   }
 }
 
-/* ---------- 6. Placeholder page styles (replaced in later steps) ---------- */
-.page-placeholder {
-  padding: var(--space-4);
-  border: 2px dashed var(--color-sand-dark);
+/* ---------- 6. Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Primary: coral with espresso text (5.2:1) */
+.btn--primary {
+  background: var(--coral);
+  color: var(--espresso);
+}
+
+.btn--primary:hover {
+  background: var(--coral-light);
+}
+
+/* Secondary: deep cyan, lighter cyan on hover (same pattern as coral) */
+.btn--secondary {
+  background: var(--deep-cyan);
+  color: var(--white);              /* 6.3:1 */
+}
+
+.btn--secondary:hover {
+  background: var(--frosted);
+  color: var(--deep-cyan);          /* 4.7:1 */
+}
+
+/* Destructive (delete): dark so it never looks like the main action */
+.btn--danger {
+  background: var(--espresso);
+  color: var(--porcelain);
+}
+
+.btn--danger:hover {
+  background: #95605F;              /* lighter espresso; porcelain text 5.0:1 */
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---------- 7. Form fields + filter chips ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  font-weight: 700;
+}
+
+.field__hint {
+  font-size: 0.9rem;
+  color: var(--deep-cyan);
+}
+
+.input,
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--deep-cyan);
   border-radius: var(--radius);
-  background: var(--color-white);
+  background: var(--white);
+  color: var(--espresso);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field select:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Filter chips: buttons with aria-pressed="true|false" */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--deep-cyan);
+  border-radius: var(--radius-pill);
+  background: var(--porcelain);
+  color: var(--deep-cyan);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip img {
+  width: 24px;
+  height: 24px;
+}
+
+/* Selected: filled with the category's card color + check mark (not color alone) */
+.chip[aria-pressed="true"] {
+  background: var(--chip-bg, var(--deep-cyan));
+  border-color: var(--chip-bg, var(--deep-cyan));
+  color: var(--chip-text, var(--white));
+}
+
+.chip--litter { --chip-bg: var(--espresso);  --chip-text: var(--porcelain); }
+.chip--plant  { --chip-bg: var(--frosted);   --chip-text: var(--espresso); }
+.chip--animal { --chip-bg: var(--coral);     --chip-text: var(--espresso); }
+.chip--object { --chip-bg: var(--deep-cyan); --chip-text: var(--white); }
+
+/* Frosted is very light, so the selected Plant chip keeps a visible edge */
+.chip--plant[aria-pressed="true"] {
+  border-color: var(--deep-cyan);
+}
+
+.chip[aria-pressed="true"]::before {
+  content: "✓";
+  font-weight: 800;
+}
+
+/* ---------- 8. Scrapbook boxes (wiggly hand-cut edge) ----------
+   The wiggle filter is applied to a ::before layer behind the content,
+   so the edges wobble but the text stays perfectly crisp. */
+.wiggle-box {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.wiggle-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--box-bg, var(--white));
+  border: 4px solid var(--box-border, var(--cyan));
+  border-radius: 8px;
+  filter: url(#wiggle);
+}
+
+/* Filled version (no outline) */
+.wiggle-box--filled {
+  --box-border: transparent;
+  --box-bg: var(--frosted);
+}
+
+/* ---------- 9. Find cards ---------- */
+
+/* Responsive grid: as many columns as fit, each at least 150px wide */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-6) var(--space-3);   /* tall row gap leaves room for the sticker tabs */
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+}
+
+/* Category colors: each card sets its own background + text color */
+.find-card--litter { --card-bg: var(--espresso);  --card-text: var(--porcelain); }  /* 13:1 */
+.find-card--plant  { --card-bg: var(--frosted);   --card-text: var(--espresso); }   /* 9.7:1 */
+.find-card--animal { --card-bg: var(--coral);     --card-text: var(--espresso); }   /* 5.2:1 */
+.find-card--object { --card-bg: var(--deep-cyan); --card-text: var(--white); }      /* 6.3:1 */
+
+.find-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  color: var(--card-text);
+  text-decoration: none;
+  font-weight: 400;
+}
+
+/* Wiggly paper background + shadow */
+.find-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  filter: url(#wiggle) drop-shadow(0 4px 5px rgba(73, 38, 39, 0.25));
+}
+
+/* Subtle hover/focus: card lifts a little (same for mouse and keyboard) */
+.find-card:hover,
+.find-card:focus-visible {
+  transform: translateY(-3px);
+}
+
+.find-card {
+  transition: transform 0.15s ease;
+}
+
+/* Sticker tabs sticking up from the top edge */
+.find-card__stickers {
+  position: absolute;
+  top: -26px;
+  left: var(--space-3);
+  display: flex;
+  gap: var(--space-1);
+}
+
+.find-card__stickers img {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 2px 2px rgba(73, 38, 39, 0.25));
+}
+
+.find-card__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-special);
+  font-size: 1.6rem;         /* 25.6px – large enough for Caveat */
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;   /* long titles wrap instead of overflowing */
+}
+
+/* Polaroid-style photo frame */
+.polaroid {
+  display: block;
+  margin: 0 auto var(--space-3);
+  width: 88%;
+  padding: 6px;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(73, 38, 39, 0.25);
+}
+
+.polaroid img,
+.polaroid__empty {
+  width: 100%;
+  aspect-ratio: 1 / 1;       /* every photo is a square crop for a tidy grid */
+  object-fit: cover;
+}
+
+.polaroid__empty {
+  display: grid;
+  place-items: center;
+  background: #D9D4CA;
+  color: var(--espresso);
+  font-size: 0.85rem;
+}
+
+.find-card__meta {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* Small version for map pop-ups */
+.find-card--small {
+  max-width: 180px;
+  padding-top: var(--space-4);
+}
+
+.find-card--small .find-card__title {
+  font-size: 1.5rem;
+}
+
+.find-card--small .find-card__stickers img {
+  width: 36px;
+  height: 36px;
+}
+
+.find-card--small .find-card__stickers {
+  top: -18px;
+}
+
+/* ---------- 10. Misc / page helpers ---------- */
+.page-intro {
+  margin-bottom: var(--space-4);
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-5) var(--space-3);
+}
+
+.section {
+  margin-bottom: var(--space-6);
 }
 
 .noscript {

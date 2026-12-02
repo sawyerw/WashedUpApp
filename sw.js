@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v1';
+const CACHE_VERSION = 'washed-up-v2';
 
 const APP_FILES = [
   './',
@@ -19,6 +19,7 @@ const APP_FILES = [
   './styles.css',
   './main.js',
   './js/router.js',
+  './js/components/find-card.js',
   './js/pages/journal.js',
   './js/pages/add-find.js',
   './js/pages/find-detail.js',
@@ -27,6 +28,14 @@ const APP_FILES = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/avatar-default.svg',
+  './icons/stickers/litter.svg',
+  './icons/stickers/plant.svg',
+  './icons/stickers/animal.svg',
+  './icons/stickers/object.svg',
+  './icons/stickers/cleaned.svg',
+  './fonts/work-sans.woff2',
+  './fonts/caveat.woff2',
 ];
 
 // Install: save the app files

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><!-- placeholder: plant (seaweed) -->
+<path d="M10 8 L36 4 L58 14 L60 40 L48 60 L20 58 L4 44 L6 22 Z" fill="#2B6778" stroke="#FFFDF7" stroke-width="3" stroke-linejoin="round"/>
+<path d="M30 54c-6-8 4-14-2-22s2-14-2-22c8 6 4 14 8 22s-4 14 0 22z" fill="#B6E6E9"/>
+<path d="M36 54c2-8 10-10 8-20 6 6 2 14-2 20z" fill="#B6E6E9"/>
+<path d="M26 54c-2-6-10-8-8-16-6 6-2 12 2 16z" fill="#B6E6E9"/></svg>
