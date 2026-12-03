@@ -7,6 +7,7 @@
    5. App layout     10. Misc / page helpers
                      11. Add Find page
                      12. Dialog (confirm pop-up)
+                     13. Find Detail page
    ========================================================= */
 
 /* ---------- 1. Fonts (saved in /fonts, both free SIL Open Font License) ---------- */
@@ -1243,4 +1244,144 @@ fieldset.is-invalid .chip {
 .dialog__actions {
   justify-content: flex-end;
   margin-top: var(--space-4);
+}
+
+/* ---------- 13. Find Detail page ---------- */
+
+/* "← Back to journal" */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;                  /* touch-target size */
+  margin-bottom: var(--space-2);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Phones: photo on top, info below. Wider screens: side by side. */
+.detail {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.detail__photo {
+  width: min(340px, 85%);
+  margin: var(--space-3) auto var(--space-2);
+  padding-bottom: 48px;              /* thick polaroid bottom edge */
+}
+
+.detail__photo .polaroid__empty {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+/* Info card: uses the same category colors as the journal cards */
+.detail-card {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--space-5);        /* room for the sticker tabs */
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  color: var(--card-text);
+}
+
+.detail-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  filter: url(#wiggle) drop-shadow(0 4px 5px rgba(73, 38, 39, 0.25));
+}
+
+.detail-card__stickers {
+  position: absolute;
+  top: -30px;
+  left: var(--space-4);
+  display: flex;
+  gap: var(--space-1);
+}
+
+.detail-card__stickers img {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 2px 2px rgba(73, 38, 39, 0.25));
+}
+
+.detail-card__title {
+  margin: 0 0 var(--space-1);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.detail-card__category {
+  font-weight: 700;
+}
+
+.detail-card__description {
+  overflow-wrap: anywhere;
+}
+
+/* Found / Beach / Location / Cleaned up */
+.detail-card__facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.detail-card__facts dt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.detail-card__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 480px) {
+  .detail-card__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.detail__actions {
+  margin-top: var(--space-4);
+}
+
+/* Keeps Delete apart from the everyday buttons */
+.detail__divider {
+  margin: var(--space-5) 0 var(--space-4);
+  border: 0;
+  border-top: 2px dashed var(--cyan);
+}
+
+.detail__edit-title {
+  margin-top: var(--space-2);
+}
+
+.detail__status {
+  min-height: 1.5em;
+  margin-top: var(--space-3);
+  font-weight: 600;
+  color: var(--deep-cyan);
+}
+
+@media (min-width: 768px) {
+  .detail {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .detail__photo {
+    width: 100%;
+    margin: var(--space-5) 0 0;
+  }
 }
