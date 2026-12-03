@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v2';
+const CACHE_VERSION = 'washed-up-v5';
 
 const APP_FILES = [
   './',
@@ -36,6 +36,12 @@ const APP_FILES = [
   './icons/stickers/cleaned.svg',
   './fonts/work-sans.woff2',
   './fonts/caveat.woff2',
+  './js/db.js',
+  './js/settings.js',
+  './js/image-utils.js',
+  './js/lazy-photos.js',
+  './js/components/find-form.js',
+  './js/components/confirm-dialog.js'
 ];
 
 // Install: save the app files

@@ -5,6 +5,7 @@
 // =========================================================
 
 import { startRouter } from './js/router.js';
+import { requestPersistentStorage } from './js/db.js';
 
 startRouter();
 
@@ -16,4 +17,11 @@ if ('serviceWorker' in navigator) {
       .register('./sw.js')
       .catch((error) => console.error('Service worker registration failed:', error));
   });
+}
+
+requestPersistentStorage();
+
+// Dev-only console tools: Live Server only, never on GitHub Pages
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  import('./js/dev-seed.js').then((m) => m.exposeDevTools());
 }

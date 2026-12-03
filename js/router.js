@@ -16,6 +16,10 @@ import * as profile from './pages/profile.js';
 // Route name → page module. Every page module exports:
 //   title  (string)            – used for the browser tab title
 //   render(main, params)       – draws the page into <main>
+// and can also export (optional):
+//   beforeLeave()              – return false (or a Promise of false) to stay
+//                                on the page, e.g. "Discard this find?"
+//   cleanup()                  – runs after leaving, to free memory/listeners
 const routes = {
   journal,
   add: addFind,
@@ -25,6 +29,9 @@ const routes = {
 };
 
 const DEFAULT_ROUTE = 'journal';
+
+let currentPage = null;   // the page module on screen now
+let currentHash = '';     // its hash, so we can go back to it if leaving is cancelled
 
 // Turns "#/find/abc123" into { name: "find", params: ["abc123"] }
 function parseHash() {
@@ -59,8 +66,21 @@ async function handleRoute() {
     return;
   }
 
+  // Let the current page stop the change (e.g. unsaved work)
+  if (currentPage?.beforeLeave && window.location.hash !== currentHash) {
+    const canLeave = await currentPage.beforeLeave();
+    if (!canLeave) {
+      // Put the old address back without triggering another page change
+      history.replaceState(null, '', currentHash);
+      return;
+    }
+  }
+  currentPage?.cleanup?.();
+
   main.innerHTML = '';
   await page.render(main, params);
+  currentPage = page;
+  currentHash = window.location.hash;
 
   updateActiveTab(name);
   document.title = `${page.title} · Washed Up`;
@@ -76,7 +96,7 @@ async function handleRoute() {
   document.getElementById('route-announcer').textContent = `${page.title} page`;
 }
 
-// Call once from app.js to start the router
+// Call once from main.js to start the router
 export function startRouter() {
   window.addEventListener('hashchange', handleRoute);
 

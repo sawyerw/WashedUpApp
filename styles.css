@@ -5,6 +5,8 @@
    3. Base styles     8. Scrapbook boxes (wiggly edge)
    4. Accessibility   9. Find cards + card grid
    5. App layout     10. Misc / page helpers
+                     11. Add Find page
+                     12. Dialog (confirm pop-up)
    ========================================================= */
 
 /* ---------- 1. Fonts (saved in /fonts, both free SIL Open Font License) ---------- */
@@ -122,6 +124,11 @@ a {
   font-size: 1.75rem;        /* never below 1.5rem (24px) – Caveat gets hard to read small */
   font-weight: 700;
   line-height: 1.1;
+}
+
+/* The hidden attribute always wins, even on elements that set display (like .field) */
+[hidden] {
+  display: none !important;
 }
 
 /* Hidden container for the SVG wiggle filter */
@@ -509,6 +516,17 @@ h1[tabindex="-1"]:focus {
   gap: var(--space-3);
 }
 
+.button-row--center {
+  justify-content: center;
+}
+
+/* Icons inside buttons */
+.btn svg {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
 /* ---------- 7. Form fields + filter chips ---------- */
 .field {
   display: flex;
@@ -517,7 +535,8 @@ h1[tabindex="-1"]:focus {
   margin-bottom: var(--space-4);
 }
 
-.field label {
+.field label,
+.field__label {
   font-weight: 700;
 }
 
@@ -526,8 +545,69 @@ h1[tabindex="-1"]:focus {
   color: var(--deep-cyan);
 }
 
+/* "(required)" next to a label */
+.field__req {
+  font-weight: 400;
+}
+
+/* Groups of options (category chips) use a fieldset */
+fieldset.field {
+  min-width: 0;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+fieldset.field legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 700;
+}
+
+fieldset.field .chip-row {
+  margin-bottom: 0;
+}
+
+/* Error messages: text + ⚠ + thicker border (never color alone) */
+.field__error {
+  margin: var(--space-1) 0 0;
+  font-weight: 700;
+  color: var(--espresso);
+}
+
+.field__error::before {
+  content: "⚠ ";
+}
+
+.field input:not([type="checkbox"], [type="radio"])[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-width: 3px;
+  border-color: var(--espresso);
+  background: #FFF1EE;               /* very light coral; espresso text stays 12:1 */
+}
+
+fieldset.is-invalid .chip {
+  border-color: var(--espresso);
+}
+
+/* Checkbox with its label, e.g. "I cleaned this up" */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--deep-cyan);
+}
+
 .input,
-.field input,
+.field input:not([type="checkbox"], [type="radio"]),
 .field textarea,
 .field select {
   width: 100%;
@@ -545,13 +625,15 @@ h1[tabindex="-1"]:focus {
   resize: vertical;
 }
 
-.field input:focus-visible,
+.field input:not([type="checkbox"], [type="radio"]):focus-visible,
 .field textarea:focus-visible,
 .field select:focus-visible {
   outline-offset: 1px;
 }
 
-/* Filter chips: buttons with aria-pressed="true|false" */
+/* Chips come in two kinds:
+   - filter chips: <button> with aria-pressed="true|false" (Journal)
+   - choice chips: <label> wrapping a hidden radio button (Add Find form) */
 .chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -582,10 +664,17 @@ h1[tabindex="-1"]:focus {
 }
 
 /* Selected: filled with the category's card color + check mark (not color alone) */
-.chip[aria-pressed="true"] {
+.chip[aria-pressed="true"],
+.chip:has(input:checked) {
   background: var(--chip-bg, var(--deep-cyan));
   border-color: var(--chip-bg, var(--deep-cyan));
   color: var(--chip-text, var(--white));
+}
+
+/* The radio inside a choice chip is hidden, so the chip shows its focus ring */
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .chip--litter { --chip-bg: var(--espresso);  --chip-text: var(--porcelain); }
@@ -594,11 +683,13 @@ h1[tabindex="-1"]:focus {
 .chip--object { --chip-bg: var(--deep-cyan); --chip-text: var(--white); }
 
 /* Frosted is very light, so the selected Plant chip keeps a visible edge */
-.chip--plant[aria-pressed="true"] {
+.chip--plant[aria-pressed="true"],
+.chip--plant:has(input:checked) {
   border-color: var(--deep-cyan);
 }
 
-.chip[aria-pressed="true"]::before {
+.chip[aria-pressed="true"]::before,
+.chip:has(input:checked)::before {
   content: "✓";
   font-weight: 800;
 }
@@ -783,4 +874,195 @@ h1[tabindex="-1"]:focus {
 .noscript {
   padding: var(--space-4);
   text-align: center;
+}
+
+/* ---------- 11. Add Find page ---------- */
+
+.add-find__heading {
+  text-align: center;
+}
+
+/* Progress stamps: Photo · Details · Saved!
+   done = deep cyan + ✓, current = coral, upcoming = outline only.
+   The line between stamps is solid once the step before it is done. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 420px;
+  margin: 0 auto var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.steps__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+/* Connecting line from the previous stamp to this one */
+.steps__item + .steps__item::before {
+  content: "";
+  position: absolute;
+  top: 19px;                         /* middle of the 40px stamp */
+  right: calc(50% + 24px);
+  width: calc(100% - 48px);
+  border-top: 3px dashed var(--cyan);
+}
+
+.steps__item--done + .steps__item::before {
+  border-top-style: solid;
+  border-color: var(--deep-cyan);
+}
+
+.steps__stamp {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--cyan);
+  border-radius: 50%;
+  background: var(--porcelain);
+  color: var(--deep-cyan);
+  font-weight: 800;
+}
+
+.steps__item--done .steps__stamp {
+  background: var(--deep-cyan);
+  border-color: var(--deep-cyan);
+  color: var(--white);
+}
+
+.steps__item--current .steps__stamp {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--espresso);
+}
+
+.steps__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.steps__item--current .steps__label {
+  font-weight: 800;
+}
+
+/* Big tilted polaroid ("snapshot") that shows the chosen photo */
+.snapshot {
+  width: min(280px, 80%);
+  margin: var(--space-4) auto var(--space-5);
+  padding: 14px 14px 0;
+  background: var(--white);
+  border: 2px solid var(--cyan);
+  box-shadow: var(--shadow);
+  transform: rotate(-5deg);
+}
+
+.snapshot__img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.snapshot__caption {
+  padding: var(--space-3) 0;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+/* Smaller polaroid next to the details form (no caption) */
+.snapshot--small {
+  width: min(200px, 60%);
+  margin-top: var(--space-2);
+  padding-bottom: 36px;
+}
+
+.add-find__next {
+  max-width: 420px;
+  margin: var(--space-4) auto 0;
+}
+
+/* Status line: "Getting your photo ready…", errors, etc. */
+.add-find__status {
+  min-height: 1.5em;
+  margin-top: var(--space-3);
+  text-align: center;
+  font-weight: 600;
+  color: var(--deep-cyan);
+}
+
+/* Step 2: photo above the form on phones, beside it on wider screens */
+.add-details {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.find-form {
+  max-width: 560px;
+}
+
+.find-form__location {
+  margin: 0;
+}
+
+.find-form__actions {
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .add-details {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .add-details .snapshot--small {
+    width: 100%;
+    margin: var(--space-3) 0 0;
+  }
+}
+
+/* Step 3: the new card, with room above for its sticker tabs */
+.add-saved__text {
+  text-align: center;
+}
+
+.add-saved__card {
+  width: min(240px, 100%);
+  margin: var(--space-6) auto var(--space-5);
+}
+
+/* ---------- 12. Dialog (confirm pop-up) ---------- */
+.dialog {
+  width: min(420px, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--porcelain);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(73, 38, 39, 0.3);
+}
+
+.dialog::backdrop {
+  background: rgba(73, 38, 39, 0.55);
+}
+
+.dialog__body {
+  padding: var(--space-4);
+  border: 3px solid var(--cyan);
+  border-radius: var(--radius);
+}
+
+.dialog__title {
+  margin-bottom: var(--space-2);
+  font-size: 2rem;
+}
+
+.dialog__actions {
+  justify-content: flex-end;
+  margin-top: var(--space-4);
 }
