@@ -76,7 +76,7 @@ function sandBarHTML(stats) {
   ];
   return `
     <section class="sand-bar" aria-labelledby="sand-bar-heading">
-      <h2 id="sand-bar-heading" class="sand-bar__title title-special">The Sand Bar</h2>
+      <h2 id="sand-bar-heading" class="visually-hidden">Your stats</h2>
       <ul class="sand-bar__stats">
         ${tiles.map(([number, label]) => `
           <li class="stat">
