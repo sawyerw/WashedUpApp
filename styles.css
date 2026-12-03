@@ -689,6 +689,32 @@ fieldset.is-invalid .chip {
   border-color: var(--deep-cyan);
 }
 
+/* Hover (mouse only) and keyboard focus: unselected chips fill with Sand.
+   Selected chips keep their category color so it's always clear what's on.
+   Espresso text on Sand = 9.35:1 (Deep Cyan would be 4.49:1, just too low). */
+.chip:not([aria-pressed="true"], :has(input:checked)):focus-visible,
+.chip:not([aria-pressed="true"], :has(input:checked)):has(input:focus-visible) {
+  background: var(--sand);
+  border-color: var(--sand);
+  color: var(--espresso);
+}
+
+@media (hover: hover) {
+  .chip {
+    transition: transform 0.15s ease;
+  }
+
+  .chip:hover {
+    transform: translateY(-2px);   /* small lift on every chip, selected or not */
+  }
+
+  .chip:not([aria-pressed="true"], :has(input:checked)):hover {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--espresso);
+  }
+}
+
 /* Number of finds on a filter chip, e.g. "Litter 5" */
 .chip__count {
   min-width: 1.6em;
@@ -902,30 +928,35 @@ fieldset.is-invalid .chip {
   margin-bottom: var(--space-6);
 }
 
-/* ---------- Journal: "The Sand Bar" stats ---------- */
+/* ---------- Journal: "The Sand Bar" (stats + filter chips) ----------
+   Full-width Porcelain panel with a wiggly Sand edge. Sand is used for the
+   stat tiles and the chip hover. */
 .sand-bar {
   position: relative;
   isolation: isolate;
   margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-3);
 }
 
-/* Wiggly tan paper behind the content (same trick as .wiggle-box) */
+/* Wiggly Sand border behind the content (same trick as .wiggle-box) */
 .sand-bar::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--sand);
+  background: var(--porcelain);
+  border: 4px solid var(--sand);
   border-radius: var(--radius);
   filter: url(#wiggle);
 }
 
 .sand-bar__title {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   font-size: 2rem;
+  color: var(--espresso);
 }
 
+/* Phones: 3 tiles in a row, number above label */
 .sand-bar__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -945,12 +976,13 @@ fieldset.is-invalid .chip {
   text-align: center;
 }
 
+/* Wiggly Sand tile */
 .stat::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--frosted);
+  background: var(--sand);
   border-radius: 10px;
   filter: url(#wiggle);
 }
@@ -960,23 +992,42 @@ fieldset.is-invalid .chip {
   font-size: 2.75rem;
   font-weight: 700;
   line-height: 1;
-  color: var(--deep-cyan);          /* 4.7:1 on Frosted Blue, and it's large text */
+  color: var(--deep-cyan);          /* 4.49:1 on Sand, OK because it's large text */
 }
 
 .stat__label {
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
+  color: var(--espresso);           /* 9.35:1 on Sand */
 }
 
+/* Filter chips sit inside the Sand Bar, under the tiles */
+.sand-bar .chip-row {
+  margin: var(--space-4) 0 0;
+}
+
+/* Tablet + desktop: tiles size to their content, number beside label */
 @media (min-width: 768px) {
   .sand-bar {
-    max-width: 640px;
-    padding: var(--space-3) var(--space-4) var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .sand-bar__title {
+    margin-bottom: var(--space-4);
   }
 
   .sand-bar__stats {
-    gap: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .stat {
+    flex-direction: row;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    text-align: left;
   }
 
   .stat__number {
@@ -984,7 +1035,11 @@ fieldset.is-invalid .chip {
   }
 
   .stat__label {
-    font-size: 0.95rem;
+    font-size: 1.1rem;
+  }
+
+  .sand-bar .chip-row {
+    margin-top: var(--space-6);
   }
 }
 

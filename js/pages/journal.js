@@ -2,7 +2,7 @@
 // journal.js – Journal (home) page
 //
 //   - "The Sand Bar": stats tiles (finds, litter cleaned up, beaches)
-//   - Filter chips with a count on each (multi-select)
+//     plus the filter chips, with a count on each (multi-select)
 //   - Grid of find cards, newest first, with lazy-loaded photos
 //   - "Nothing washed up yet!" when there are no finds
 // =========================================================
@@ -42,7 +42,6 @@ export async function render(main) {
 
     <section aria-labelledby="finds-heading">
       <h2 id="finds-heading" class="visually-hidden">Your finds</h2>
-      ${filterChipsHTML(stats)}
       <p class="journal__count visually-hidden" role="status"></p>
       <p class="journal__no-match" hidden>No finds in these categories yet.</p>
       <ul class="card-grid">
@@ -85,6 +84,7 @@ function sandBarHTML(stats) {
             <span class="stat__label">${label}</span>
           </li>`).join('')}
       </ul>
+      ${filterChipsHTML(stats)}
     </section>
   `;
 }
