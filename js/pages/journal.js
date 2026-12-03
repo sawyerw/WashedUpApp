@@ -1,79 +1,150 @@
-// Journal page – list of the user's saved finds (built in step 4)
-// For now it shows a DESIGN CHECK: every style from step 2 in one place.
-// The design check section gets removed when the real Journal is built.
+// =========================================================
+// journal.js – Journal (home) page
+//
+//   - "The Sand Bar": stats tiles (finds, litter cleaned up, beaches)
+//   - Filter chips with a count on each (multi-select)
+//   - Grid of find cards, newest first, with lazy-loaded photos
+//   - "Nothing washed up yet!" when there are no finds
+// =========================================================
 
+import { getAllFinds, getStats } from '../db.js';
 import { renderFindCard, CATEGORIES } from '../components/find-card.js';
+import { lazyLoadPhotos, releasePhotos } from '../lazy-photos.js';
 
 export const title = 'Journal';
 
-// Sample finds, only for the design check (real finds come from the database in step 3)
-const SAMPLE_FINDS = [
-  { id: 'demo-1', title: 'Purple Sea shell', category: 'animal', date: '2026-07-04', beachName: 'Virginia Beach', lat: 36.8529, lng: -75.978 },
-  { id: 'demo-2', title: 'Soda bottle', category: 'litter', date: '2026-07-03', beachName: 'Virginia Beach', lat: 36.8512, lng: -75.9771, cleaned: true },
-  { id: 'demo-3', title: 'Sea lettuce', category: 'plant', date: '2026-06-28', beachName: 'Sandbridge', lat: 36.7329, lng: -75.9441 },
-  { id: 'demo-4', title: 'Green sea glass', category: 'object', date: '2026-06-20', beachName: 'Cape Henlopen', lat: 38.7998, lng: -75.0938 },
-];
+export async function render(main) {
+  let finds;
+  try {
+    finds = await getAllFinds();
+  } catch (err) {
+    console.error(err);
+    main.innerHTML = `
+      <h1>My Beach Journal</h1>
+      <p>Your journal couldn't be opened. Try refreshing the page.</p>
+    `;
+    return;
+  }
 
-export function render(main) {
+  if (finds.length === 0) {
+    main.innerHTML = `
+      <h1>My Beach Journal</h1>
+      ${emptyStateHTML()}
+    `;
+    return;
+  }
+
+  const stats = await getStats(finds);
+
   main.innerHTML = `
     <h1>My Beach Journal</h1>
+    ${sandBarHTML(stats)}
 
-    <section class="section" aria-labelledby="cards-heading">
-      <h2 id="cards-heading">Design check: find cards</h2>
+    <section aria-labelledby="finds-heading">
+      <h2 id="finds-heading" class="visually-hidden">Your finds</h2>
+      ${filterChipsHTML(stats)}
+      <p class="journal__count visually-hidden" role="status"></p>
+      <p class="journal__no-match" hidden>No finds in these categories yet.</p>
       <ul class="card-grid">
-        ${SAMPLE_FINDS.map((find) => `<li>${renderFindCard(find, { headingLevel: 'h3' })}</li>`).join('')}
+        ${finds.map((find) => `
+          <li data-category="${find.category}">
+            ${renderFindCard(find, { headingLevel: 'h3' })}
+          </li>`).join('')}
       </ul>
-    </section>
-
-    <section class="section" aria-labelledby="chips-heading">
-      <h2 id="chips-heading">Design check: filter chips</h2>
-      <div class="chip-row" role="group" aria-label="Filter by category">
-        <button class="chip" type="button" aria-pressed="true" data-filter="all">All</button>
-        ${Object.entries(CATEGORIES)
-          .map(([key, c]) => `<button class="chip chip--${key}" type="button" aria-pressed="false" data-filter="${key}"><img src="${c.sticker}" alt="">${c.label}</button>`)
-          .join('')}
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="buttons-heading">
-      <h2 id="buttons-heading">Design check: buttons</h2>
-      <div class="button-row">
-        <button class="btn btn--primary" type="button">Save find</button>
-        <button class="btn btn--secondary" type="button">Retake photo</button>
-        <button class="btn btn--danger" type="button">Delete</button>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="form-heading">
-      <h2 id="form-heading">Design check: form fields</h2>
-      <div class="wiggle-box">
-        <div class="field">
-          <label for="demo-title">Title</label>
-          <input id="demo-title" type="text" value="Purple Sea shell">
-        </div>
-        <div class="field">
-          <label for="demo-desc">Description</label>
-          <span class="field__hint" id="demo-desc-hint">What did you notice about it?</span>
-          <textarea id="demo-desc" aria-describedby="demo-desc-hint"></textarea>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="empty-heading">
-      <h2 id="empty-heading">Design check: empty state</h2>
-      <div class="wiggle-box wiggle-box--filled empty-state">
-        <p class="title-special">Nothing washed up yet!</p>
-        <p>Add your first find to start your beach journal.</p>
-        <a class="btn btn--primary" href="#/add">Add a find</a>
-      </div>
     </section>
   `;
 
-    // Filter chips: several categories can be on at once.
-  // "All" turns the others off; turning every category off goes back to "All".
+  setUpFilters(main);
+  lazyLoadPhotos(main.querySelector('.card-grid'));
+}
+
+// Called by the router when leaving: frees the photos' memory
+export function cleanup() {
+  releasePhotos();
+}
+
+/* ---------- Pieces of the page ---------- */
+
+function plural(n, one, many) {
+  return n === 1 ? one : many;
+}
+
+function sandBarHTML(stats) {
+  const tiles = [
+    [stats.total, plural(stats.total, 'find', 'finds')],
+    [stats.litterCleaned, 'litter cleaned up'],
+    [stats.beachesVisited, plural(stats.beachesVisited, 'beach', 'beaches')],
+  ];
+  return `
+    <section class="sand-bar" aria-labelledby="sand-bar-heading">
+      <h2 id="sand-bar-heading" class="sand-bar__title title-special">The Sand Bar</h2>
+      <ul class="sand-bar__stats">
+        ${tiles.map(([number, label]) => `
+          <li class="stat">
+            <span class="stat__number">${number}</span>
+            <span class="stat__label">${label}</span>
+          </li>`).join('')}
+      </ul>
+    </section>
+  `;
+}
+
+function filterChipsHTML(stats) {
+  const categoryChips = Object.entries(CATEGORIES).map(([key, c]) => `
+    <button class="chip chip--${key}" type="button" aria-pressed="false" data-filter="${key}">
+      <img src="${c.sticker}" alt="">
+      ${c.label}
+      <span class="chip__count">${stats.byCategory[key] ?? 0}</span>
+    </button>`).join('');
+
+  return `
+    <div class="chip-row" role="group" aria-label="Filter by category">
+      <button class="chip" type="button" aria-pressed="true" data-filter="all">
+        All <span class="chip__count">${stats.total}</span>
+      </button>
+      ${categoryChips}
+    </div>
+  `;
+}
+
+function emptyStateHTML() {
+  return `
+    <div class="wiggle-box wiggle-box--filled empty-state">
+      <p class="title-special">Nothing washed up yet!</p>
+      <p>Add your first find to start your beach journal.</p>
+      <a class="btn btn--primary" href="#/add">Add a find</a>
+    </div>
+  `;
+}
+
+/* ---------- Filtering ---------- */
+
+// Several categories can be on at once.
+// "All" turns the others off; turning every category off goes back to "All".
+function setUpFilters(main) {
   const chips = [...main.querySelectorAll('.chip')];
   const allChip = chips.find((c) => c.dataset.filter === 'all');
   const categoryChips = chips.filter((c) => c !== allChip);
+  const items = [...main.querySelectorAll('.card-grid > li')];
+  const countText = main.querySelector('.journal__count');
+  const noMatch = main.querySelector('.journal__no-match');
+
+  function applyFilter() {
+    const selected = categoryChips
+      .filter((c) => c.getAttribute('aria-pressed') === 'true')
+      .map((c) => c.dataset.filter);
+
+    let shown = 0;
+    items.forEach((item) => {
+      const visible = selected.length === 0 || selected.includes(item.dataset.category);
+      item.hidden = !visible;
+      if (visible) shown += 1;
+    });
+
+    noMatch.hidden = shown > 0;
+    // Screen readers hear how many cards are showing after each change
+    countText.textContent = `Showing ${shown} ${plural(shown, 'find', 'finds')}`;
+  }
 
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -85,6 +156,7 @@ export function render(main) {
       }
       const anyOn = categoryChips.some((c) => c.getAttribute('aria-pressed') === 'true');
       allChip.setAttribute('aria-pressed', String(!anyOn));
+      applyFilter();
     });
   });
 }

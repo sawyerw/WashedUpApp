@@ -15,6 +15,10 @@ export const CATEGORIES = {
 
 export const CLEANED_STICKER = 'icons/stickers/cleaned.svg';
 
+// A 1×1 see-through GIF: a placeholder src for lazy photos, so the browser
+// never shows a "broken image" icon before the real photo arrives.
+const BLANK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 // Makes user-typed text safe to put inside HTML (stops <script> etc.)
 export function escapeHtml(text = '') {
   return String(text)
@@ -44,7 +48,8 @@ export function formatCoords(lat, lng) {
 
 /**
  * Returns the HTML for one find card.
- * @param {object} find        – a find (id, title, category, photoUrl, date, beachName, lat, lng, cleaned)
+ * @param {object} find        – a find (id, title, category, hasPhoto or photoUrl, date, beachName, lat, lng, cleaned)
+ *                               After drawing cards with hasPhoto, call lazyLoadPhotos(container).
  * @param {object} options
  *   headingLevel: 'h2' | 'h3'  – keeps headings in order on each page
  *   small: true               – smaller card for map pop-ups
@@ -61,9 +66,21 @@ export function renderFindCard(find, { headingLevel = 'h2', small = false } = {}
     ${find.cleaned ? `<img src="${CLEANED_STICKER}" alt="Cleaned up" width="48" height="48">` : ''}
   `;
 
-  const photo = find.photoUrl
-    ? `<img src="${escapeHtml(find.photoUrl)}" alt="Photo of ${title}">`
-    : `<span class="polaroid__empty">No photo</span>`;
+  // Three kinds of photo:
+  //  - photoUrl given (e.g. Add Find's Saved! step): show it right away
+  //  - hasPhoto: lazy-loaded from the database by lazy-photos.js once the
+  //    card scrolls near the screen. Until then a see-through placeholder
+  //    image shows the Frosted Blue square behind it.
+  //  - neither: "No photo"
+  let photo;
+  if (find.photoUrl) {
+    photo = `<img src="${escapeHtml(find.photoUrl)}" alt="Photo of ${title}" width="400" height="400">`;
+  } else if (find.hasPhoto) {
+    photo = `<span class="polaroid__photo"><img src="${BLANK_IMAGE}" data-photo-id="${escapeHtml(find.id)}"
+               alt="Photo of ${title}" width="400" height="400" decoding="async"></span>`;
+  } else {
+    photo = `<span class="polaroid__empty">No photo</span>`;
+  }
 
   return `
     <a class="find-card find-card--${escapeHtml(find.category)}${small ? ' find-card--small' : ''}"

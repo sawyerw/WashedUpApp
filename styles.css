@@ -34,6 +34,7 @@
   --coral: #FF7C5F;          /* buttons, Add button (fill only, never text) */
   --coral-light: #FFC0B3;    /* button hover */
   --espresso: #492627;       /* main text, litter card */
+  --sand: #EAD7B3;           /* The Sand Bar (stats); espresso text 9.4:1 */
   --white: #FFFFFF;
 
   /* Roles */
@@ -688,6 +689,22 @@ fieldset.is-invalid .chip {
   border-color: var(--deep-cyan);
 }
 
+/* Number of finds on a filter chip, e.g. "Litter 5" */
+.chip__count {
+  min-width: 1.6em;
+  padding: 0 0.45em;
+  border-radius: var(--radius-pill);
+  background: var(--frosted);
+  color: var(--espresso);           /* 9.7:1 */
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.chip[aria-pressed="true"] .chip__count {
+  background: var(--porcelain);     /* espresso 13:1 */
+}
+
 .chip[aria-pressed="true"]::before,
 .chip:has(input:checked)::before {
   content: "✓";
@@ -821,6 +838,20 @@ fieldset.is-invalid .chip {
   object-fit: cover;
 }
 
+/* Lazy-loaded photo: Frosted Blue square until the photo arrives, then it fades in */
+.polaroid__photo {
+  display: block;
+  background: var(--frosted);
+}
+
+.polaroid img[data-photo-state="loaded"] {
+  animation: photo-fade-in 0.35s ease;
+}
+
+@keyframes photo-fade-in {
+  from { opacity: 0; }
+}
+
 .polaroid__empty {
   display: grid;
   place-items: center;
@@ -869,6 +900,98 @@ fieldset.is-invalid .chip {
 
 .section {
   margin-bottom: var(--space-6);
+}
+
+/* ---------- Journal: "The Sand Bar" stats ---------- */
+.sand-bar {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+
+/* Wiggly tan paper behind the content (same trick as .wiggle-box) */
+.sand-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sand);
+  border-radius: var(--radius);
+  filter: url(#wiggle);
+}
+
+.sand-bar__title {
+  margin: 0 0 var(--space-2);
+  font-size: 2rem;
+}
+
+.sand-bar__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-1);
+  text-align: center;
+}
+
+.stat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--frosted);
+  border-radius: 10px;
+  filter: url(#wiggle);
+}
+
+.stat__number {
+  font-family: var(--font-special);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--deep-cyan);          /* 4.7:1 on Frosted Blue, and it's large text */
+}
+
+.stat__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .sand-bar {
+    max-width: 640px;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .sand-bar__stats {
+    gap: var(--space-3);
+  }
+
+  .stat__number {
+    font-size: 3.25rem;
+  }
+
+  .stat__label {
+    font-size: 0.95rem;
+  }
+}
+
+.journal__no-match {
+  padding: var(--space-4) 0;
+  text-align: center;
+  font-weight: 600;
 }
 
 .noscript {

@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v5';
+const CACHE_VERSION = 'washed-up-v6';
 
 const APP_FILES = [
   './',
