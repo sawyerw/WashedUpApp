@@ -20,16 +20,17 @@ const COLORS = {
   object: ['#2B6778', '#FFFFFF'],
 };
 
+// All on the Outer Banks, NC, near the community finds (data/community.json)
 const SAMPLES = [
-  { title: 'Blue bottle cap', category: 'litter', beachName: 'Cape May Beach', lat: 38.9318, lng: -74.9235, date: '2026-11-28', description: 'Half buried near the dunes.', cleaned: true, cleanedDate: '2026-11-28' },
-  { title: 'Knotted sea lettuce', category: 'plant', beachName: 'Cape May Beach', lat: 38.9301, lng: -74.9262, date: '2026-11-28', description: 'Bright green and still wet.' },
-  { title: 'Horseshoe crab shell', category: 'animal', beachName: 'Cape May Beach', lat: 38.9325, lng: -74.9210, date: '2026-11-21', description: 'Just the molt, no crab inside.' },
-  { title: 'Green sea glass', category: 'object', beachName: 'Rehoboth Beach', lat: 38.7209, lng: -75.0760, date: '2026-11-14', description: 'Frosted and smooth, about the size of a thumbnail.' },
-  { title: 'Tangled fishing line', category: 'litter', beachName: 'Ocean City', lat: 38.3365, lng: -75.0849, date: '2026-11-07', description: 'Wrapped around a piece of driftwood.' },
-  { title: 'Moon snail shell', category: 'animal', beachName: 'Ocean City', lat: 38.3390, lng: -75.0841, date: '2026-11-07', description: 'Perfect spiral, no chips.' },
-  { title: 'Beach grass clump', category: 'plant', beachName: 'Assateague Island', lat: 38.0559, lng: -75.2399, date: '2026-10-31', description: 'Pulled up by the last storm.' },
-  { title: 'Driftwood branch', category: 'object', beachName: 'Assateague Island', lat: 38.0571, lng: -75.2412, date: '2026-10-31', description: 'Bleached white, almost a meter long.' },
-  { title: 'Chip bag', category: 'litter', beachName: 'Rehoboth Beach', lat: 38.7195, lng: -75.0771, date: '2026-10-24', description: 'Caught on the boardwalk fence.' },
+  { title: 'Blue bottle cap', category: 'litter', beachName: 'Nags Head', lat: 35.9575, lng: -75.6215, date: '2026-11-28', description: 'Half buried near the dunes.', cleaned: true, cleanedDate: '2026-11-28' },
+  { title: 'Knotted sea lettuce', category: 'plant', beachName: 'Nags Head', lat: 35.9548, lng: -75.6199, date: '2026-11-28', description: 'Bright green and still wet.' },
+  { title: 'Horseshoe crab shell', category: 'animal', beachName: 'Kitty Hawk', lat: 36.0702, lng: -75.6931, date: '2026-11-21', description: 'Just the molt, no crab inside.' },
+  { title: 'Green sea glass', category: 'object', beachName: 'Duck', lat: 36.1698, lng: -75.7488, date: '2026-11-14', description: 'Frosted and smooth, about the size of a thumbnail.' },
+  { title: 'Tangled fishing line', category: 'litter', beachName: 'Rodanthe', lat: 35.5937, lng: -75.4640, date: '2026-11-07', description: 'Wrapped around a piece of driftwood.' },
+  { title: 'Moon snail shell', category: 'animal', beachName: 'Rodanthe', lat: 35.5905, lng: -75.4628, date: '2026-11-07', description: 'Perfect spiral, no chips.' },
+  { title: 'Beach grass clump', category: 'plant', beachName: 'Cape Hatteras', lat: 35.2468, lng: -75.5222, date: '2026-10-31', description: 'Pulled up by the last storm.' },
+  { title: 'Driftwood branch', category: 'object', beachName: 'Cape Hatteras', lat: 35.2445, lng: -75.5249, date: '2026-10-31', description: 'Bleached white, almost a meter long.' },
+  { title: 'Chip bag', category: 'litter', beachName: 'Duck', lat: 36.1725, lng: -75.7502, date: '2026-10-24', description: 'Caught on the beach access fence.' },
 ];
 
 // Draws a simple placeholder "photo": category color, wavy lines, and the title.

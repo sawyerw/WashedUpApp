@@ -8,6 +8,7 @@
                      11. Add Find page
                      12. Dialog (confirm pop-up)
                      13. Find Detail page
+                     14. Map page
    ========================================================= */
 
 /* ---------- 1. Fonts (saved in /fonts, both free SIL Open Font License) ---------- */
@@ -1384,4 +1385,233 @@ fieldset.is-invalid .chip {
     width: 100%;
     margin: var(--space-5) 0 0;
   }
+}
+
+/* ---------- 14. Map page ----------
+   The map fills everything except the top bar (phones) or the sidebar
+   (tablet/desktop). The title + status float on top in a frosted panel.
+   leaflet.css loads before this file, so these rules win. */
+
+/* Map page only: the content column becomes exactly one screen tall */
+.app-content:has(.app-main--map) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;                    /* phones: ignores the browser's sliding toolbar */
+}
+
+.app-main--map {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .app-main--map {
+    padding: 0;
+  }
+}
+
+.map-page,
+.map-view {
+  position: absolute;
+  inset: 0;
+}
+
+.map-view {
+  z-index: 0;                        /* keeps Leaflet's layers under the panel */
+  background: var(--frosted);        /* shows while tiles load */
+  font-family: var(--font-body);
+}
+
+/* Frosted panel with the page title + status */
+.map-panel {
+  position: absolute;
+  z-index: 1000;                     /* above Leaflet's panes and controls */
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: rgba(182, 230, 233, 0.92);   /* Frosted Blue; espresso text 9:1+ */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+}
+
+.map-panel__title {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.map-panel__status {
+  margin: var(--space-1) 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.map-panel__status:empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .map-panel {
+    top: var(--space-4);
+    left: var(--space-4);
+    right: auto;
+    width: min(380px, calc(100% - var(--space-4) * 2));
+    padding: var(--space-4);
+  }
+
+  .map-panel__title {
+    font-size: 2.5rem;
+  }
+}
+
+/* Phones: lift the zoom buttons + attribution above the floating dock */
+@media (max-width: 767px) {
+  .map-view .leaflet-bottom {
+    /* dock + the raised Add circle (34px) + a little air */
+    bottom: calc(var(--dock-height) + var(--dock-gap) + 40px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Zoom buttons: bigger touch targets in the app's colors */
+.map-view .leaflet-bar {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.map-view .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  background: var(--porcelain);
+  color: var(--deep-cyan);           /* 6.6:1 */
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.map-view .leaflet-bar a:first-child {
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+.map-view .leaflet-bar a:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+.map-view .leaflet-bar a:hover,
+.map-view .leaflet-bar a:focus-visible {
+  background: var(--frosted);
+}
+
+.map-view .leaflet-bar a.leaflet-disabled {
+  background: var(--porcelain);
+  color: #8A9BA0;                    /* disabled: also marked aria-disabled by Leaflet */
+}
+
+/* Map credits (required by OpenStreetMap + CARTO) */
+.map-view .leaflet-control-attribution {
+  padding: 2px 6px;
+  background: rgba(255, 253, 247, 0.85);
+  color: var(--espresso);
+  font-size: 0.75rem;
+}
+
+.map-view .leaflet-control-attribution a {
+  color: var(--deep-cyan);
+}
+
+/* Pins: the star SVG is the whole icon (no Leaflet white box) */
+.map-pin {
+  background: none;
+  border: 0;
+}
+
+.map-pin svg {
+  filter: drop-shadow(0 2px 2px rgba(73, 38, 39, 0.35));
+  transition: transform 0.15s ease;
+}
+
+.map-pin:hover svg,
+.map-pin:focus-visible svg {
+  transform: scale(1.15);
+}
+
+.map-pin:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* Popup: just the small find card with its wiggly edge (no white bubble).
+   Leaflet's close button sits inside the card's top-right corner. */
+.map-popup {
+  --card-bg: var(--espresso);
+  --card-text: var(--porcelain);
+}
+.map-popup--litter { --card-bg: var(--espresso);  --card-text: var(--porcelain); }
+.map-popup--plant  { --card-bg: var(--frosted);   --card-text: var(--espresso); }
+.map-popup--animal { --card-bg: var(--coral);     --card-text: var(--espresso); }
+.map-popup--object { --card-bg: var(--deep-cyan); --card-text: var(--white); }
+
+.map-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.map-popup .leaflet-popup-content {
+  margin: 20px 0 0;                  /* room for the sticker tabs above the card */
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* The little pointer under the card, in the card's color */
+.map-popup .leaflet-popup-tip {
+  background: var(--card-bg);
+  box-shadow: none;
+}
+
+/* Leaflet colors every link blue; keep the card's own text color */
+.map-view a.find-card {
+  color: var(--card-text);
+}
+
+.map-popup .find-card--small {
+  max-width: none;
+  padding-top: 44px;                 /* top band holds the stickers (left) and close button (right) */
+}
+
+/* Close button: inside the card's top-right corner, 44px touch target */
+.map-view .map-popup a.leaflet-popup-close-button {
+  top: 22px;                         /* 20px content margin + a hair */
+  right: 2px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 700 1.6rem/44px var(--font-body);
+  color: var(--card-text);
+}
+
+.map-view .map-popup a.leaflet-popup-close-button:hover {
+  color: var(--card-text);
+  background: rgba(255, 253, 247, 0.25);
+}
+
+/* Focus ring in the card's text color, so it shows on every card color */
+.map-view .map-popup a.leaflet-popup-close-button:focus-visible {
+  color: var(--card-text);
+  outline: 3px solid var(--card-text);
+  outline-offset: -4px;
 }

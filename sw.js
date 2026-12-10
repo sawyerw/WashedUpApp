@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v6';
+const CACHE_VERSION = 'washed-up-v9';
 
 const APP_FILES = [
   './',
@@ -41,7 +41,9 @@ const APP_FILES = [
   './js/image-utils.js',
   './js/lazy-photos.js',
   './js/components/find-form.js',
-  './js/components/confirm-dialog.js'
+  './js/components/confirm-dialog.js',
+  './lib/leaflet/leaflet.css',
+  './lib/leaflet/leaflet-src.esm.js'
 ];
 
 // Install: save the app files
