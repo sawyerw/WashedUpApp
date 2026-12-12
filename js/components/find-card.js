@@ -1,6 +1,8 @@
 // =========================================================
 // find-card.js – builds the scrapbook-style card for one find
-// Used by the Journal grid (and later, small cards in Map pop-ups).
+// Used by the Journal grid and the small cards in Map pop-ups.
+// Community finds (they have a foundBy) aren't in your journal, so their
+// card is not a link and shows "Found by @name" instead.
 // =========================================================
 
 // The 4 categories: display label + sticker file.
@@ -48,13 +50,16 @@ export function formatCoords(lat, lng) {
 
 /**
  * Returns the HTML for one find card.
- * @param {object} find        – a find (id, title, category, hasPhoto or photoUrl, date, beachName, lat, lng, cleaned)
+ * @param {object} find        – a find (id, title, category, hasPhoto or photoUrl, date, beachName, lat, lng, cleaned,
+ *                               foundBy for community finds)
  *                               After drawing cards with hasPhoto, call lazyLoadPhotos(container).
  * @param {object} options
  *   headingLevel: 'h2' | 'h3'  – keeps headings in order on each page
  *   small: true               – smaller card for map pop-ups
+ *   wide: true                – sideways card (photo left, text right) for the
+ *                               map's bottom sheet on phones
  */
-export function renderFindCard(find, { headingLevel = 'h2', small = false } = {}) {
+export function renderFindCard(find, { headingLevel = 'h2', small = false, wide = false } = {}) {
   const category = CATEGORIES[find.category] || CATEGORIES.object;
   const title = escapeHtml(find.title || 'Untitled find');
   const h = headingLevel;
@@ -82,9 +87,14 @@ export function renderFindCard(find, { headingLevel = 'h2', small = false } = {}
     photo = `<span class="polaroid__empty">No photo</span>`;
   }
 
+  // Your finds link to Find Detail; community finds are a plain box
+  const isCommunity = Boolean(find.foundBy);
+  const tag = isCommunity ? 'div' : 'a';
+  const href = isCommunity ? '' : ` href="#/find/${encodeURIComponent(find.id)}"`;
+  const classes = `find-card find-card--${escapeHtml(find.category)}${small ? ' find-card--small' : ''}${wide ? ' find-card--wide' : ''}${isCommunity ? ' find-card--static' : ''}`;
+
   return `
-    <a class="find-card find-card--${escapeHtml(find.category)}${small ? ' find-card--small' : ''}"
-       href="#/find/${encodeURIComponent(find.id)}">
+    <${tag} class="${classes}"${href}>
       <span class="find-card__stickers">${stickers}</span>
       <${h} class="find-card__title">${title}</${h}>
       <span class="polaroid">${photo}</span>
@@ -92,7 +102,8 @@ export function renderFindCard(find, { headingLevel = 'h2', small = false } = {}
         <span>${formatDate(find.date)}</span>
         <span>${escapeHtml(find.beachName || '')}</span>
         <span>${formatCoords(find.lat, find.lng)}</span>
+        ${isCommunity ? `<span class="find-card__by">Found by @${escapeHtml(find.foundBy)}</span>` : ''}
       </span>
-    </a>
+    </${tag}>
   `;
 }

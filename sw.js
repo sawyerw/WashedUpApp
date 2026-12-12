@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v9';
+const CACHE_VERSION = 'washed-up-v11';
 
 const APP_FILES = [
   './',
@@ -28,6 +28,7 @@ const APP_FILES = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
   './icons/avatar-default.svg',
   './icons/stickers/litter.svg',
   './icons/stickers/plant.svg',
@@ -43,7 +44,14 @@ const APP_FILES = [
   './js/components/find-form.js',
   './js/components/confirm-dialog.js',
   './lib/leaflet/leaflet.css',
-  './lib/leaflet/leaflet-src.esm.js'
+  './lib/leaflet/leaflet-src.esm.js',
+  './data/community.json',
+  './data/community/bottle-pickup.jpg',
+  './data/community/storm-trash.jpg',
+  './data/community/sea-glass.jpg',
+  './data/community/scallop-shells.jpg',
+  './data/community/turtle-hatchlings.jpg',
+  './data/community/dune-plant.jpg'
 ];
 
 // Install: save the app files

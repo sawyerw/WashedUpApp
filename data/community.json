@@ -1,0 +1,84 @@
+{
+  "about": "Fake community finds for the class demo. Made-up users, Outer Banks NC. Photos are in data/community/.",
+  "finds": [
+    {
+      "id": "community-1",
+      "foundBy": "sandy_toes",
+      "title": "Plastic water bottle",
+      "category": "litter",
+      "description": "Sitting right at the tide line. Into the bag it went!",
+      "beachName": "Corolla",
+      "lat": 36.3780,
+      "lng": -75.8180,
+      "date": "2026-11-29",
+      "cleaned": true,
+      "cleanedDate": "2026-11-29",
+      "photo": "data/community/bottle-pickup.jpg"
+    },
+    {
+      "id": "community-2",
+      "foundBy": "obx_tidepool",
+      "title": "Storm trash pile",
+      "category": "litter",
+      "description": "Bottles, cans, and a flip-flop washed up after the nor'easter. Too much for one bag, so I reported it for a group cleanup.",
+      "beachName": "Kill Devil Hills",
+      "lat": 36.0160,
+      "lng": -75.6650,
+      "date": "2026-11-16",
+      "cleaned": false,
+      "photo": "data/community/storm-trash.jpg"
+    },
+    {
+      "id": "community-3",
+      "foundBy": "shellseeker",
+      "title": "Sea glass handful",
+      "category": "object",
+      "description": "Mostly green, plus one big frosted white piece. Best haul of the year.",
+      "beachName": "Southern Shores",
+      "lat": 36.1210,
+      "lng": -75.7155,
+      "date": "2026-12-06",
+      "cleaned": false,
+      "photo": "data/community/sea-glass.jpg"
+    },
+    {
+      "id": "community-4",
+      "foundBy": "shellseeker",
+      "title": "Calico scallop shells",
+      "category": "object",
+      "description": "Pink, red, and one dark gray. All in one spot after high tide.",
+      "beachName": "Avon",
+      "lat": 35.3520,
+      "lng": -75.4990,
+      "date": "2026-10-25",
+      "cleaned": false,
+      "photo": "data/community/scallop-shells.jpg"
+    },
+    {
+      "id": "community-5",
+      "foundBy": "obx_tidepool",
+      "title": "Sea turtle hatchlings",
+      "category": "animal",
+      "description": "Watched them head for the water from a respectful distance. No touching!",
+      "beachName": "Ocracoke",
+      "lat": 35.1240,
+      "lng": -75.9080,
+      "date": "2026-10-04",
+      "cleaned": false,
+      "photo": "data/community/turtle-hatchlings.jpg"
+    },
+    {
+      "id": "community-6",
+      "foundBy": "sandy_toes",
+      "title": "Dune vine",
+      "category": "plant",
+      "description": "Round, fuzzy leaves creeping across the dunes, with tiny purple flowers.",
+      "beachName": "Frisco",
+      "lat": 35.2300,
+      "lng": -75.6270,
+      "date": "2026-11-08",
+      "cleaned": false,
+      "photo": "data/community/dune-plant.jpg"
+    }
+  ]
+}
