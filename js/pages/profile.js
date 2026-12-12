@@ -1,19 +1,22 @@
 // =========================================================
 // profile.js – Profile page (step 6)
 //
-// 6a (this version):
-//   - Big round avatar, your name (Caveat) and your fun phrase, centered
-//   - "Edit profile" swaps in a form: change/remove photo, name, phrase,
+// 6a: big round avatar, your name (Caveat) and your fun phrase, centered.
+//     "Edit profile" swaps in a form: change/remove photo, name, phrase,
 //     Save / Cancel (same pattern as Find Detail's Edit)
-// Coming next – 6b: badges · 6c: sample finds + about/privacy
+// 6b: badges, worked out from your finds (see badges.js)
+// 6c (this version): "Try it out" box (load / remove sample finds) and
+//     About & privacy (privacy note + credits)
 // =========================================================
 
-import { setAvatar } from '../db.js';
+import { setAvatar, getAllFinds, FINDS_CHANGED } from '../db.js';
 import { getSetting, setSetting } from '../settings.js';
 import { resizePhoto } from '../image-utils.js';
 import { avatarSrc, hasCustomAvatar, DEFAULT_AVATAR } from '../avatar.js';
 import { escapeHtml } from '../components/find-card.js';
 import { confirmDialog } from '../components/confirm-dialog.js';
+import { getBadges, badgeIcon, LOCK_ICON } from '../badges.js';
+import { loadSampleFinds, removeSampleFinds, SAMPLES } from '../sample-finds.js';
 
 export const title = 'Profile';
 
@@ -34,6 +37,8 @@ function freshState(main) {
     // undefined = photo not changed · null = remove it · Blob = new photo
     pendingAvatar: undefined,
     previewURL: null,
+    sampleBusy: false,     // true while sample finds are being added/removed
+    refreshTimer: null,
   };
 }
 
@@ -47,13 +52,48 @@ export function render(main) {
     <h1>My Profile</h1>
     <section class="profile-card"></section>
     <p class="profile__status" role="status"></p>
+    <section class="badges" aria-labelledby="badges-heading">
+      <h2 id="badges-heading" class="badges__title">Badges</h2>
+      <p class="badges__summary"></p>
+      <ul class="badge-grid"></ul>
+    </section>
+
+    <section class="profile-section wiggle-box wiggle-box--filled try-it" aria-labelledby="try-heading">
+      <h2 id="try-heading" class="profile-section__title">Try it out</h2>
+      <p>Want to see Washed Up full of finds? Load ${SAMPLES.length} sample finds from the Outer Banks.
+         They show up in your Journal, on the Map, and in your badges.
+         Removing them only takes away the samples. Your own finds stay put.</p>
+      <div class="button-row try-it__buttons"></div>
+      <p class="try-it__status" role="status"></p>
+    </section>
+
+    <section class="profile-section about" aria-labelledby="about-heading">
+      <h2 id="about-heading" class="profile-section__title">About &amp; privacy</h2>
+      <h3>Your data stays with you</h3>
+      <p>Your finds, photos, and profile are saved only in this browser, on this device.
+         Nothing is uploaded, and no one else can see them. Share only sends what you choose.
+         Clearing this site's data in your browser settings erases them.</p>
+      <h3>Credits</h3>
+      <ul class="about__credits">
+        <li>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</li>
+        <li>Maps drawn with <a href="https://leafletjs.com/">Leaflet</a></li>
+        <li>Fonts: Caveat and Work Sans (SIL Open Font License)</li>
+        <li>Stickers and app icon drawn by the Washed Up team</li>
+        <li>Community finds are made-up examples for this class prototype</li>
+      </ul>
+    </section>
   `;
 
   const card = main.querySelector('.profile-card');
   card.addEventListener('click', onClick);
   card.addEventListener('change', onPhotoChosen);
   card.addEventListener('submit', onSave);
+  main.querySelector('.try-it').addEventListener('click', onSampleClick);
   drawCard();
+  refreshFromFinds();
+
+  // Finds added or removed → re-count the badges and samples
+  window.addEventListener(FINDS_CHANGED, scheduleRefresh);
 }
 
 // Leaving while editing with changes → ask first
@@ -63,6 +103,8 @@ export async function beforeLeave() {
 }
 
 export function cleanup() {
+  window.removeEventListener(FINDS_CHANGED, scheduleRefresh);
+  clearTimeout(state?.refreshTimer);
   if (state?.previewURL) URL.revokeObjectURL(state.previewURL);
   state = null;
 }
@@ -154,6 +196,106 @@ function focusHeading() {
 
 function setStatus(message) {
   state.root.querySelector('.profile__status').textContent = message;
+}
+
+/* ---------- Badges ---------- */
+
+// Adding 9 sample finds fires 9 change events, so wait for a quiet
+// moment and redraw once
+function scheduleRefresh() {
+  if (!state) return;
+  clearTimeout(state.refreshTimer);
+  state.refreshTimer = setTimeout(refreshFromFinds, 60);
+}
+
+async function refreshFromFinds() {
+  const s = state;
+  let finds;
+  try {
+    finds = await getAllFinds();
+  } catch (err) {
+    console.error(err);
+    finds = [];
+  }
+  if (s !== state) return; // left the page while loading
+  drawBadges(finds);
+  if (!s.sampleBusy) drawSampleButtons(finds.filter((f) => f.sample).length);
+}
+
+function drawBadges(finds) {
+  const s = state;
+  const badges = getBadges(finds);
+  const earned = badges.filter((b) => b.earned).length;
+  const section = s.root.querySelector('.badges');
+
+  section.querySelector('.badges__summary').textContent = earned === 0
+    ? `0 of ${badges.length} earned. Add a find to earn your first one!`
+    : `${earned} of ${badges.length} earned`;
+
+  // Each badge says "Earned" or "Locked · 2 of 5" in words, so the faded
+  // look and the lock are never the only clue.
+  section.querySelector('.badge-grid').innerHTML = badges.map((b) => `
+    <li class="badge badge--${b.earned ? 'earned' : 'locked'} badge--${b.color}">
+      <span class="badge__stamp" aria-hidden="true">
+        ${badgeIcon(b.icon)}
+        ${b.earned ? '' : `<span class="badge__lock">${LOCK_ICON}</span>`}
+      </span>
+      <h3 class="badge__title">${b.title}</h3>
+      <p class="badge__desc">${b.desc}</p>
+      <p class="badge__status">${b.earned ? '✓ Earned' : `Locked · ${b.progress}`}</p>
+    </li>`).join('');
+}
+
+/* ---------- Try it out (sample finds) ---------- */
+
+function drawSampleButtons(sampleCount) {
+  const buttons = state.root.querySelector('.try-it__buttons');
+  // Only redraw when switching between Load and Remove, so a late refresh
+  // never knocks keyboard focus off the button
+  const mode = sampleCount ? 'remove' : 'load';
+  if (buttons.dataset.mode === mode) return;
+  buttons.dataset.mode = mode;
+  buttons.innerHTML = sampleCount
+    ? `<button type="button" class="btn btn--secondary" data-sample="remove">Remove sample finds</button>
+       <a class="btn btn--primary" href="#/journal">See your journal</a>`
+    : `<button type="button" class="btn btn--primary" data-sample="load">Load sample finds</button>`;
+}
+
+async function onSampleClick(event) {
+  const button = event.target.closest('[data-sample]');
+  if (!button || !state || state.sampleBusy) return;
+
+  const s = state;
+  const loading = button.dataset.sample === 'load';
+  const status = s.root.querySelector('.try-it__status');
+  s.sampleBusy = true;
+  button.disabled = true;
+  button.textContent = loading ? 'Adding samples…' : 'Removing samples…';
+  status.textContent = '';
+
+  let message;
+  try {
+    if (loading) {
+      const added = await loadSampleFinds();
+      message = added
+        ? `Added ${added} sample finds. Check your Journal, the Map, and your badges!`
+        : 'The sample finds are already in your journal.';
+    } else {
+      const removed = await removeSampleFinds();
+      message = `Removed ${removed} sample finds. Your own finds are still here.`;
+    }
+  } catch (err) {
+    console.error(err);
+    message = loading ? "The sample finds couldn't be added. Try again." : "The sample finds couldn't be removed. Try again.";
+  }
+
+  if (s !== state) return; // left the page meanwhile
+  s.sampleBusy = false;
+  await refreshFromFinds();
+  if (s !== state) return;
+  status.textContent = message;
+  // Keep keyboard focus in the box (the button that was pressed is replaced)
+  s.root.querySelector('.try-it__buttons .btn')?.focus();
 }
 
 /* ---------- Actions ---------- */
