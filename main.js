@@ -2,12 +2,15 @@
 // main.js – entry point (loaded by index.html)
 //   1. starts the page router
 //   2. registers the service worker so the app is installable
+//   3. keeps every avatar picture up to date (js/avatar.js)
 // =========================================================
 
 import { startRouter } from './js/router.js';
 import { requestPersistentStorage } from './js/db.js';
+import { startAvatars } from './js/avatar.js';
 
 startRouter();
+startAvatars(); // every .js-avatar shows the saved profile photo
 
 // The service worker only works on https:// or localhost
 // (Live Server and GitHub Pages both qualify).

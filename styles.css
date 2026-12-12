@@ -10,6 +10,7 @@
                      13. Find Detail page
                      14. Map page (panel, Map/List switch, pins,
                          popup, bottom sheet, list rows)
+                     15. Profile page
    ========================================================= */
 
 /* ---------- 1. Fonts (saved in /fonts, both free SIL Open Font License) ---------- */
@@ -1999,5 +2000,76 @@ a.find-row:focus-visible {
   flex-shrink: 0;
   font-size: 1.75rem;
   line-height: 1;
+  color: var(--deep-cyan);
+}
+
+/* ---------- 15. Profile page ----------
+   Centered card: big round avatar with a Frosted ring, name in Caveat,
+   fun phrase underneath, then "Edit profile". */
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  margin: var(--space-3) auto var(--space-5);
+  text-align: center;
+}
+
+.profile-card__avatar {
+  width: 128px;
+  height: 128px;
+  margin-bottom: var(--space-3);
+  border: 6px solid var(--frosted);
+  border-radius: 50%;
+  background: var(--porcelain);
+  box-shadow: var(--shadow);
+  object-fit: cover;
+}
+
+.profile-card__name {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-special);
+  font-size: 2.25rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-card__phrase {
+  margin-bottom: var(--space-4);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+/* "No fun phrase yet." */
+.profile-card__phrase--empty {
+  font-style: italic;
+  color: var(--deep-cyan);           /* 6.6:1 */
+}
+
+/* Edit mode: same width, form fields left-aligned */
+.profile-edit__title {
+  font-family: var(--font-special);
+  font-size: 2.25rem;
+}
+
+.profile-edit {
+  width: 100%;
+  text-align: left;
+}
+
+.profile-edit__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.profile-edit__actions {
+  justify-content: flex-end;
+}
+
+.profile__status {
+  min-height: 1.5em;
+  text-align: center;
+  font-weight: 600;
   color: var(--deep-cyan);
 }

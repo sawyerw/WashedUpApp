@@ -12,7 +12,10 @@ export const CATEGORIES = {
   litter: { label: 'Litter', sticker: 'icons/stickers/litter.svg' },
   plant: { label: 'Plant', sticker: 'icons/stickers/plant.svg' },
   animal: { label: 'Animal', sticker: 'icons/stickers/animal.svg' },
-  object: { label: 'Object', sticker: 'icons/stickers/object.svg' },
+  // Saved as "object" in the database, but shown as "Treasure" everywhere
+  // (shells, sea glass…), so it's never confused with litter.
+  // Only the label changed, so finds that are already saved keep working.
+  object: { label: 'Treasure', sticker: 'icons/stickers/object.svg' },
 };
 
 export const CLEANED_STICKER = 'icons/stickers/cleaned.svg';

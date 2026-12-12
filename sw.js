@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v11';
+const CACHE_VERSION = 'washed-up-v12';
 
 const APP_FILES = [
   './',
@@ -41,6 +41,7 @@ const APP_FILES = [
   './js/settings.js',
   './js/image-utils.js',
   './js/lazy-photos.js',
+  './js/avatar.js',
   './js/components/find-form.js',
   './js/components/confirm-dialog.js',
   './lib/leaflet/leaflet.css',
