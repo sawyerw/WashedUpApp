@@ -4,7 +4,7 @@ A Progressive Web App (PWA) for logging what you find at the beach: **litter, pl
 
 HCDD 340 class project by Sawyer Wright, Saintecile Johnson, and Riddhi Aitha.
 
-**Live app:** https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/ ← *replace with the GitHub Pages link*
+**Live app:** https://sawyerw.github.io/WashedUpApp/
 
 ---
 
