@@ -8,10 +8,18 @@
 //      IndexedDB and shown. Off-screen photos are never read at all.
 //   4. When leaving the page, call releasePhotos() to free the memory.
 //
+// Cards are small, so they show a THUMBNAIL (about 480px) instead of the full
+// 1600px photo: roughly 6× less to load and decode. The thumbnail is made the
+// first time a card needs it and saved, so later visits are instant.
+// Find Detail and Share still use the full photo.
+//
 // Each <img> gets a data-photo-state of "loading", "loaded", "missing" or "error",
 // so CSS can show a placeholder or fade the photo in (styled in step 4).
 
-import { getPhoto } from './db.js';
+import { getPhoto, getThumb, saveThumb } from './db.js';
+import { resizePhoto } from './image-utils.js';
+
+const THUMB_SIZE = { maxSize: 480, quality: 0.8 };
 
 const activeURLs = new Set();
 let observer = null;
@@ -38,7 +46,7 @@ async function loadInto(img) {
   img.dataset.photoState = 'loading';
 
   try {
-    const blob = await getPhoto(id);
+    const blob = await getThumbnail(id);
     if (!blob) {
       img.dataset.photoState = 'missing';
       return;
@@ -50,6 +58,23 @@ async function loadInto(img) {
   } catch (err) {
     console.warn('[lazy-photos] Could not load photo', id, err);
     img.dataset.photoState = 'error';
+  }
+}
+
+// The saved thumbnail, or makes one from the full photo (and saves it)
+async function getThumbnail(id) {
+  const thumb = await getThumb(id);
+  if (thumb) return thumb;
+
+  const photo = await getPhoto(id);
+  if (!photo) return null;
+  try {
+    const small = await resizePhoto(photo, THUMB_SIZE);
+    saveThumb(id, small).catch((err) => console.warn('[lazy-photos] Could not save thumbnail', id, err));
+    return small;
+  } catch (err) {
+    console.warn('[lazy-photos] Could not make a thumbnail, using the full photo', id, err);
+    return photo;
   }
 }
 

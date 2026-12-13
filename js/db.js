@@ -2,7 +2,8 @@
 //
 // Three stores:
 //   finds  — the text data for each find (title, category, beach, etc.)
-//   photos — the photo Blob for each find, keyed by the find's id
+//   photos — the photo Blob for each find, keyed by the find's id, plus a
+//            small thumbnail for cards, keyed "<id>#thumb" (see lazy-photos.js)
 //   meta   — one-off things, like the profile avatar photo
 //
 // Photos are kept apart from finds on purpose: the Journal can list every find
@@ -104,6 +105,9 @@ async function readStore(name) {
   const db = await openDB();
   return db.transaction(name, 'readonly').objectStore(name);
 }
+
+// Thumbnails live in the photos store too, under their own key
+const thumbKey = (id) => `${id}#thumb`;
 
 function newId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -237,6 +241,7 @@ export async function updateFind(id, changes = {}, photo) {
     const photos = tx.objectStore(PHOTOS);
     if (photo) photos.put(photo, id);
     else photos.delete(id);
+    photos.delete(thumbKey(id)); // the old thumbnail no longer matches
     updated.hasPhoto = Boolean(photo);
   }
 
@@ -263,6 +268,7 @@ export async function deleteFind(id) {
   const tx = db.transaction([FINDS, PHOTOS], 'readwrite');
   tx.objectStore(FINDS).delete(id);
   tx.objectStore(PHOTOS).delete(id);
+  tx.objectStore(PHOTOS).delete(thumbKey(id));
   await transactionDone(tx);
   announce('delete', id);
 }
@@ -273,6 +279,20 @@ export async function deleteFind(id) {
 export async function getPhoto(id) {
   const store = await readStore(PHOTOS);
   return (await promisify(store.get(id))) ?? null;
+}
+
+/** Returns the small card-sized copy of a find's photo, or null if not made yet. */
+export async function getThumb(id) {
+  const store = await readStore(PHOTOS);
+  return (await promisify(store.get(thumbKey(id)))) ?? null;
+}
+
+/** Saves the small card-sized copy of a find's photo. */
+export async function saveThumb(id, blob) {
+  const db = await openDB();
+  const tx = db.transaction(PHOTOS, 'readwrite');
+  tx.objectStore(PHOTOS).put(blob, thumbKey(id));
+  await transactionDone(tx);
 }
 
 /* ---------- Stats (for the Journal header and Profile) ---------- */

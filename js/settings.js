@@ -1,14 +1,10 @@
 // js/settings.js — small profile settings, saved in localStorage.
 // (The avatar photo is too big for localStorage, so it lives in IndexedDB: see db.js.)
-//
-// The Gemini key is only ever stored here, on this device. It is never in the
-// code, never on GitHub, and only sent to Google when identifying a photo.
 
 const PREFIX = 'washedUp.';
 const DEFAULTS = {
   name: '',
   phrase: '', // fun public status line
-  geminiKey: '',
 };
 
 // Fired on `window` whenever a setting changes, so every .js-avatar / name can update.
@@ -30,7 +26,7 @@ export function getSetting(key) {
   }
 }
 
-/** Returns every setting as one object: { name, phrase, geminiKey } */
+/** Returns every setting as one object: { name, phrase } */
 export function getSettings() {
   return Object.fromEntries(Object.keys(DEFAULTS).map((key) => [key, getSetting(key)]));
 }
@@ -48,10 +44,6 @@ export function setSetting(key, value) {
   }
   window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED, { detail: { key } }));
   return true;
-}
-
-export function hasGeminiKey() {
-  return getSetting('geminiKey') !== '';
 }
 
 /** Removes every setting. Pairs with clearAllData() in db.js. */

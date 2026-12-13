@@ -7,9 +7,6 @@
 // The steps switch inside this page (the URL stays #/add).
 // If you leave after choosing a photo but before saving, the
 // router asks "Discard this find?" (see beforeLeave below).
-//
-// Step 6 adds AI identification between steps 1 and 2; it will
-// fill in the same form, so nothing here has to be rebuilt.
 // =========================================================
 
 import { addFind } from '../db.js';

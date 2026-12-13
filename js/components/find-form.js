@@ -1,9 +1,8 @@
 // =========================================================
 // find-form.js – the "Review & details" form for a find
 //
-// Used by Add Find (step 2) now, and later by Find Detail's
-// Edit button, so both always look and behave the same.
-// In step 6, the AI fills in these same fields.
+// Used by Add Find (step 2) and by Find Detail's Edit button,
+// so both always look and behave the same.
 //
 // Usage:
 //   const form = mountFindForm(container, {

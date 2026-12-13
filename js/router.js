@@ -7,13 +7,11 @@
 // tab title, and move keyboard/screen-reader focus to the page.
 // =========================================================
 
-import * as journal from './pages/journal.js';
-import * as addFind from './pages/add-find.js';
-import * as findDetail from './pages/find-detail.js';
-import * as map from './pages/map.js';
-import * as profile from './pages/profile.js';
-
-// Route name → page module. Every page module exports:
+// Route name → a function that loads that page's code.
+// Pages load only when they're first opened (then they're remembered), so
+// e.g. the Journal never downloads the Map page or its map library.
+//
+// Every page module exports:
 //   title  (string)            – used for the browser tab title
 //   render(main, params)       – draws the page into <main>
 // and can also export (optional):
@@ -21,11 +19,11 @@ import * as profile from './pages/profile.js';
 //                                on the page, e.g. "Discard this find?"
 //   cleanup()                  – runs after leaving, to free memory/listeners
 const routes = {
-  journal,
-  add: addFind,
-  find: findDetail,   // #/find/:id  (opened from Journal or Map, not a tab)
-  map,
-  profile,
+  journal: () => import('./pages/journal.js'),
+  add: () => import('./pages/add-find.js'),
+  find: () => import('./pages/find-detail.js'),   // #/find/:id  (opened from Journal or Map, not a tab)
+  map: () => import('./pages/map.js'),
+  profile: () => import('./pages/profile.js'),
 };
 
 const DEFAULT_ROUTE = 'journal';
@@ -58,10 +56,10 @@ function updateActiveTab(name) {
 async function handleRoute() {
   const main = document.getElementById('main');
   const { name, params } = parseHash();
-  const page = routes[name];
+  const loadPage = routes[name];
 
   // Unknown route → go to the default page
-  if (!page) {
+  if (!loadPage) {
     window.location.hash = `#/${DEFAULT_ROUTE}`;
     return;
   }
@@ -75,8 +73,23 @@ async function handleRoute() {
       return;
     }
   }
-  currentPage?.cleanup?.();
 
+  let page;
+  try {
+    page = await loadPage();
+  } catch (err) {
+    console.error(err);
+    currentPage?.cleanup?.();
+    currentPage = null;
+    currentHash = window.location.hash;
+    main.innerHTML = `
+      <h1>Page didn't load</h1>
+      <p>Check your connection and try again.</p>
+    `;
+    return;
+  }
+
+  currentPage?.cleanup?.();
   main.innerHTML = '';
   await page.render(main, params);
   currentPage = page;

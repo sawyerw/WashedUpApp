@@ -81,6 +81,14 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Phones: when the browser scrolls to something (e.g. a card reached with
+   the Tab key), keep it above the floating dock instead of hidden behind it */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom));
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -203,6 +211,10 @@ a {
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-3) var(--space-3) 0;
+  /* iPhone notch / landscape: never sit under the status bar or the notch */
+  padding-top: max(var(--space-3), env(safe-area-inset-top));
+  padding-left: max(var(--space-3), env(safe-area-inset-left));
+  padding-right: max(var(--space-3), env(safe-area-inset-right));
 }
 
 .app-header__brand {
@@ -221,8 +233,8 @@ a {
 }
 
 .profile-button img {
-  width: 44px;               /* 44px = minimum touch-target size */
-  height: 44px;
+  width: 38px;               /* + the 3px ring on each side = 44px touch target */
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -239,6 +251,8 @@ a {
   /* bottom padding keeps content from hiding behind the floating dock */
   padding: var(--space-3) var(--space-3)
     calc(var(--dock-height) + var(--dock-gap) * 2 + var(--space-5) + env(safe-area-inset-bottom));
+  padding-left: max(var(--space-3), env(safe-area-inset-left));
+  padding-right: max(var(--space-3), env(safe-area-inset-right));
 }
 
 /* main + page headings are focused by code after a page change; no ring needed */
@@ -1444,6 +1458,15 @@ fieldset.is-invalid .chip {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;                    /* phones: ignores the browser's sliding toolbar */
+}
+
+/* Phones, map page: the top bar keeps its full width ("Washed Up" left,
+   avatar right) and gets equal space above and below, so the avatar sits
+   centered in the bar instead of touching the map */
+.app-content:has(.app-main--map) .app-header {
+  width: 100%;
+  padding-top: max(var(--space-2), env(safe-area-inset-top));
+  padding-bottom: var(--space-2);
 }
 
 .app-main--map {

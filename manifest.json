@@ -2,7 +2,7 @@
   "id": "washed-up",
   "name": "Washed Up",
   "short_name": "Washed Up",
-  "description": "Identify and record beach litter, plants, and animals.",
+  "description": "Log the litter, plants, animals, and treasures you find at the beach.",
   "start_url": "./index.html#/journal",
   "scope": "./",
   "display": "standalone",

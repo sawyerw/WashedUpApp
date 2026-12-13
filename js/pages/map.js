@@ -12,12 +12,40 @@
 //     screen-reader-friendly way to browse the same finds.
 // =========================================================
 
-import * as L from '../../lib/leaflet/leaflet-src.esm.js';
 import { getAllFinds } from '../db.js';
 import { renderFindCard, escapeHtml, formatDate, CATEGORIES } from '../components/find-card.js';
 import { lazyLoadPhotos, releasePhotos } from '../lazy-photos.js';
 
 export const title = 'Map';
+
+// Leaflet (the map library) is loaded only when the Map page opens, using
+// its small minified file. Its CSS goes in just before styles.css, so our
+// map styles still win.
+let L = null;
+let leafletLoading = null;
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (leafletLoading) return leafletLoading;
+
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'lib/leaflet/leaflet.css';
+  document.head.insertBefore(css, document.querySelector('link[href="styles.css"]'));
+
+  leafletLoading = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'lib/leaflet/leaflet.js';
+    script.onload = () => resolve(window.L);
+    script.onerror = () => {
+      leafletLoading = null; // let the next visit try again
+      script.remove();
+      reject(new Error('The map library could not be loaded.'));
+    };
+    document.head.append(script);
+  });
+  return leafletLoading;
+}
 
 // Default view when there's nothing to show: the Outer Banks, NC
 const DEFAULT_CENTER = [35.75, -75.6];
@@ -26,7 +54,7 @@ const DEFAULT_ZOOM = 9;
 // Map tiles.
 // CARTO Voyager needs a free key (carto.com/basemaps/apikey, emailed in a
 // minute, no account). Paste it between the quotes. Tile keys are meant to
-// be public in web pages, so this one is OK in GitHub (unlike an AI key).
+// be public in web pages, so this one is OK in GitHub (unlike a password).
 // With no key, the map uses the standard OpenStreetMap tiles instead.
 const CARTO_KEY = '';
 
@@ -85,7 +113,7 @@ const filters = {
   categories: new Set(), // empty = All
 };
 
-export function render(main) {
+export async function render(main) {
   mainEl = main;
   main.classList.add('app-main--map'); // the map page fills the whole screen area
 
@@ -141,6 +169,17 @@ export function render(main) {
       </div>
     </div>
   `;
+
+  try {
+    L = await loadLeaflet();
+  } catch (err) {
+    console.error(err);
+    if (mainEl !== main) return;
+    main.querySelector('.map-panel__status').textContent =
+      "The map couldn't load. Check your connection, then open the Map again.";
+    return;
+  }
+  if (mainEl !== main) return; // left the page while the map library loaded
 
   map = L.map(main.querySelector('#find-map'), {
     center: DEFAULT_CENTER,
@@ -243,9 +282,17 @@ function makeMarker(entry) {
     iconAnchor: mine ? [20, 20] : [15, 40],   // the star's middle / the pin's tip
   });
 
-  // Tap, click, or Enter on a focused pin
+  // Tap or click a pin. Keyboard: Enter or Space on a focused pin (pins are
+  // buttons; Leaflet only handles Enter itself for its built-in popups).
   return L.marker([find.lat, find.lng], { icon, title: find.title || 'Untitled find', riseOnHover: true })
-    .on('click', () => openFind(entry));
+    .on('click', () => openFind(entry))
+    .on('keypress', (e) => {
+      const key = e.originalEvent.key;
+      if (key === 'Enter' || key === ' ') {
+        e.originalEvent.preventDefault(); // Space would scroll the page
+        openFind(entry);
+      }
+    });
 }
 
 // ---------- Showing one find: popup (desktop/tablet) or sheet (phones) ----------

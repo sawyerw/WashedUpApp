@@ -15,7 +15,8 @@
 //   });
 //   if (ok) { ... }
 //
-// Used by Add Find (leaving halfway) and later by Find Detail (delete).
+// Used by Add Find (leaving halfway), Find Detail (delete, discard edits)
+// and Profile (discard edits).
 // =========================================================
 
 import { escapeHtml } from './find-card.js';

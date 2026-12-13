@@ -10,7 +10,7 @@
 // and bump CACHE_VERSION.
 // =========================================================
 
-const CACHE_VERSION = 'washed-up-v14';
+const CACHE_VERSION = 'washed-up-v17';
 
 const APP_FILES = [
   './',
@@ -47,7 +47,7 @@ const APP_FILES = [
   './js/components/find-form.js',
   './js/components/confirm-dialog.js',
   './lib/leaflet/leaflet.css',
-  './lib/leaflet/leaflet-src.esm.js',
+  './lib/leaflet/leaflet.js',
   './data/community.json',
   './data/community/bottle-pickup.jpg',
   './data/community/storm-trash.jpg',
@@ -77,7 +77,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  // Only handle our own GET requests (not the AI API or map tiles)
+  // Only handle our own GET requests (not map tiles, which need internet anyway)
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
     return;
   }
